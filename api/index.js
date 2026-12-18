@@ -31,10 +31,12 @@ const routes = {
 };
 
 export default async function handler(req, res) {
-  const pathname = new URL(req.url, 'http://vercel.local').pathname;
+  const url = new URL(req.url, 'http://vercel.local');
+  const rewritten = url.searchParams.get('__route');
+  const pathname = rewritten ? `/api/${rewritten.replace(/^\/+/, '')}` : url.pathname;
   const route = routes[pathname];
   if (!route) {
-    return res.status(404).json({ success: false, message: '接口不存在' });
+    return res.status(404).json({ success: false, message: '接口不存在', pathname });
   }
   return route(req, res);
 }
